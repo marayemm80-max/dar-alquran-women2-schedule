@@ -1586,7 +1586,7 @@ function updateScheduleTable20261028(table,html){
 (function(){
  'use strict';
  const KEY='darquran_daily_classes_20261028_v1';
- const defaults=[['5م1','5م1'],['5م2','5م2'],['3م1','3م1'],['3م2','3م2'],['1م1','1م1'],['1م2','1م2'],['2م','2م'],['3ت','ثالث تمهيدي'],['courses','الدورات العلمية']];
+ const defaults=[]; // v7: no built-in classes; only classes added through إضافة فصل
  const normalized=value=>String(value??'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[\u064B-\u065F\u0670ـ]/g,'').replace(/\s+/g,' ').trim().toLowerCase();
  const identity=value=>normalized(value).replace(/\s+/g,'');
  const escapeRegex=value=>value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -1642,7 +1642,14 @@ function updateScheduleTable20261028(table,html){
  window.dailyClassStorageKey20261028=KEY;
  window.dailyClassDefinitions20261028=()=>{refresh();return definitions.slice()};
  window.dailyClassDefinition20261028=value=>{refresh();return definitions.find(d=>d.value===value)||null};
- window.dailyClassFilterKey20261028=value=>{refresh();const key=identity(value);return definitions.find(d=>d.key===key||d.aliases.some(a=>identity(a)===key))?.key||key};
+ window.dailyClassFilterKey20261028=value=>{
+  refresh();const key=identity(value);
+  const exact=definitions.find(d=>d.key===key||d.aliases.some(a=>identity(a)===key));if(exact)return exact.key;
+  // A code typed in the filter (٢م١ / 2م1 / ٣م) finds the class that owns that code, whatever digit form was typed.
+  const byCode=definitions.find(d=>d.codeAlias&&(d.codeAlias.code===key||(!d.codeAlias.exact&&key.startsWith(d.codeAlias.code)&&/^[0-9]*$/.test(key.slice(d.codeAlias.code.length)))));if(byCode)return byCode.key;
+  const part=key?definitions.filter(d=>d.value!=='courses'&&identity(d.label).includes(key)):[];if(part.length===1)return part[0].key;
+  return key;
+ };
  window.scheduleClassMatches20261028=function(value){
   refresh();const text=String(value??''),candidates=[];
   // An explicit "subject — class" suffix is authoritative, including names
@@ -1782,7 +1789,8 @@ function updateScheduleTable20261028(table,html){
 <script id="finalEnhancementsScript2026">
 (function(){
   const FILTERS={name:'',dept:'',connection:'',leaveType:'',total:'',className:''};
-  const norm=s=>String(s??'').trim().toLowerCase();
+  // Filters ignore digit form (٣ = 3 = ۳), alef shapes (أ إ آ = ا), ى/ي and diacritics, so what he types always finds the row.
+  const norm=s=>String(s??'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[\u064B-\u065F\u0670ـ]/g,'').replace(/\s+/g,' ').trim().toLowerCase();
   function normalizeClass2026(v){
     if(typeof dailyClassFilterKey20261028==='function')return dailyClassFilterKey20261028(v);
     return String(v??'')
@@ -3287,6 +3295,26 @@ window.openWhatsAppCodes2026=open;window.whatsAppCodesCore2026={phone};decorate(
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',update);else update();
   setInterval(update,30000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
+})();
+</script>
+<script id="arabicIndicDigits20261129">
+(function(){
+ // All displayed numbers use Arabic-Indic digits (٠-٩). Stored data and matching accept every digit form.
+ const AR='٠١٢٣٤٥٦٧٨٩',has=/[0-9۰-۹]/,all=/[0-9۰-۹]/g;
+ const conv=t=>t.replace(all,d=>{const c=d.charCodeAt(0);return AR[c<=57?c-48:c-0x6F0]});
+ const skip=el=>!el||/^(SCRIPT|STYLE|TEXTAREA|INPUT|NOSCRIPT)$/.test(el.tagName)||el.closest('[data-latin-digits]');
+ function text(node){if(node.nodeType===3){if(has.test(node.nodeValue)&&!skip(node.parentElement))node.nodeValue=conv(node.nodeValue);return;}
+  if(node.nodeType!==1||skip(node))return;
+  const w=document.createTreeWalker(node,NodeFilter.SHOW_TEXT,null);let n;const list=[];while((n=w.nextNode()))list.push(n);list.forEach(x=>text(x));
+  if(node.placeholder&&has.test(node.placeholder))node.placeholder=conv(node.placeholder);
+  node.querySelectorAll&&node.querySelectorAll('[placeholder]').forEach(e=>{if(has.test(e.placeholder))e.placeholder=conv(e.placeholder)});}
+ // Arabic text inputs (filters and forms) are tagged lang=ar so the on-screen keyboard and IME start in Arabic.
+ function tune(root){const list=root.nodeType===1?[...(root.matches&&root.matches('input')?[root]:[]),...root.querySelectorAll('input')]:[];
+  for(const i of list){const t=(i.getAttribute('type')||'text').toLowerCase();if(!['text','search'].includes(t)||i.dir==='ltr'||i.getAttribute('dir')==='ltr'||i.getAttribute('inputmode')==='tel'||i.id==='loginPass')continue;if(!i.hasAttribute('lang'))i.setAttribute('lang','ar');if(!i.hasAttribute('inputmode'))i.setAttribute('inputmode','text');i.setAttribute('autocapitalize','off');}}
+ const mo=new MutationObserver(list=>{for(const m of list){if(m.type==='characterData')text(m.target);else m.addedNodes.forEach(n=>{text(n);if(n.nodeType===1)tune(n);});}});
+ function start(){text(document.body);tune(document.body);mo.observe(document.body,{childList:true,subtree:true,characterData:true});}
+ if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+ window.dqArabicDigits20261129=conv;
 })();
 </script>
 </body>
