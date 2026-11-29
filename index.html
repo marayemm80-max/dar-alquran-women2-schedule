@@ -1487,10 +1487,10 @@ async function pdfSchedule2026(selectedRows=rows){
   function lessonPdfHtml(value){
     const text=toArabicDigits2026(value);
     const match=text.match(/^\s*بالتناوب\s+مع(?=\s|$)\s*/);
-    if(!match)return safe(text);
+    if(!match)return '<bdi dir="rtl">'+safe(text)+'</bdi>';
     const teacher=text.slice(match[0].length);
     const prefix='<span class="pdf-alternate-prefix">بالتناوب&nbsp;مع</span>';
-    return teacher ? prefix+'<br>'+safe(teacher) : prefix;
+    return teacher ? prefix+'<br><bdi dir="rtl">'+safe(teacher)+'</bdi>' : prefix;
   }
   function pageHtml(rr,offset){
     let h=`<div class="pdfpage"><div class="pdfhead"><div class="pdf-left-brand"><img src="${safe(dqBrand20261105().leftLogo||logoLeft)}"><div class="pdf-academic-year">العام الدراسي <bdi>${safe(toArabicDigits2026(window.dqAcademicYearLabel20261029(exportAcademicYearStart)))}</bdi> م</div></div><div class="pdftitle">${safe(toArabicDigits2026(dqBrand20261105().exportTitle))}<br>${safe(toArabicDigits2026(dqBrand20261105().center))}</div><img src="${safe(dqBrand20261105().rightLogo||logoRight)}"></div>`;
@@ -1503,7 +1503,7 @@ async function pdfSchedule2026(selectedRows=rows){
     return h;
   }
   const style=document.createElement('style');
-  style.textContent=`.schedule-pdf-export-20261028 .pdfpage{position:relative;box-sizing:border-box;width:1580px;height:1117px;display:flex;flex-direction:column;background:#fff;padding:18px 42px 42px;font-family:Tahoma,Arial,sans-serif;direction:rtl;color:#000;overflow:hidden}.schedule-pdf-export-20261028 .pdfhead{min-height:150px;flex:0 0 auto;display:grid;grid-template-columns:210px 1fr 210px;align-items:start;direction:ltr}.schedule-pdf-export-20261028 .pdfhead img{width:150px;max-height:125px;object-fit:contain;justify-self:center}.schedule-pdf-export-20261028 .pdf-left-brand{display:grid;justify-items:center;row-gap:3px}.schedule-pdf-export-20261028 .pdf-academic-year{direction:rtl;text-align:center;font-size:11pt;font-weight:400;line-height:1.2}.schedule-pdf-export-20261028 .pdftitle{direction:rtl;text-align:center;font-size:26px;font-weight:700;line-height:1.4;padding-top:14px}.schedule-pdf-export-20261028 .pdfbody{flex:1 1 auto;min-height:0}.schedule-pdf-export-20261028 .pdftable{width:100%;margin:0;border-collapse:collapse;table-layout:fixed;font-size:10px;direction:rtl}.schedule-pdf-export-20261028 .pdftable th,.schedule-pdf-export-20261028 .pdftable td{border:1px solid #111;text-align:center;vertical-align:middle;padding:2px;height:31px;line-height:1.15;white-space:normal;overflow-wrap:anywhere}.schedule-pdf-export-20261028 .pdftable th{font-weight:700}.schedule-pdf-export-20261028 .pdf-alternate-prefix{white-space:nowrap;overflow-wrap:normal;font-size:9px}.schedule-pdf-export-20261028 .pdftable .nm{width:180px}.schedule-pdf-export-20261028 .pdftable .leave{width:90px;overflow-wrap:anywhere}.schedule-pdf-export-20261028 .pdftable th:first-child{width:34px}.schedule-pdf-export-20261028 .pdftable th:nth-child(3){width:90px}.schedule-pdf-export-20261028 .pdftable th:nth-child(4){width:65px}.schedule-pdf-export-20261028 .pdftable th:last-child{width:52px}.schedule-pdf-export-20261028 .pdftable .sun{background:#f7e8bd}.schedule-pdf-export-20261028 .pdftable .mon{background:#d7e5f1}.schedule-pdf-export-20261028 .pdftable .tue{background:#dcebd4}.schedule-pdf-export-20261028 .pdftable .wed{background:#f1d7c8}.schedule-pdf-export-20261028 .pdftable .thu{background:#d9e0ea}.schedule-pdf-export-20261028 .time{font-size:8px;margin-top:3px}.schedule-pdf-export-20261028 .pdffoot{position:static;flex:0 0 auto;display:flex;gap:24px;justify-content:space-between;align-items:flex-start;direction:ltr;margin-top:${dqFooterGapPixels20261105()}px;padding:0 8px}.schedule-pdf-export-20261028 .sign{direction:rtl;text-align:center;font-size:20px;line-height:2}.schedule-pdf-export-20261028 .sign b{font-size:23px}.schedule-pdf-export-20261028 .notes{direction:rtl;text-align:right;font-size:12px;line-height:1.7;max-width:690px}.schedule-pdf-export-20261028 .notes b{color:#c00}.schedule-pdf-export-20261028 .notes span{display:block;margin-top:7px}`;
+  style.textContent=`.schedule-pdf-export-20261028 .pdfpage{position:relative;box-sizing:border-box;width:1580px;height:1117px;display:flex;flex-direction:column;background:#fff;padding:18px 42px 42px;font-family:Tahoma,Arial,sans-serif;direction:rtl;color:#000;overflow:hidden}.schedule-pdf-export-20261028 .pdfhead{min-height:150px;flex:0 0 auto;display:grid;grid-template-columns:210px 1fr 210px;align-items:start;direction:ltr}.schedule-pdf-export-20261028 .pdfhead img{width:150px;max-height:125px;object-fit:contain;justify-self:center}.schedule-pdf-export-20261028 .pdf-left-brand{display:grid;justify-items:center;row-gap:3px}.schedule-pdf-export-20261028 .pdf-academic-year{direction:rtl;text-align:center;font-size:11pt;font-weight:400;line-height:1.2}.schedule-pdf-export-20261028 .pdftitle{direction:rtl;text-align:center;font-size:26px;font-weight:700;line-height:1.4;padding-top:14px}.schedule-pdf-export-20261028 .pdfbody{flex:1 1 auto;min-height:0}.schedule-pdf-export-20261028 .pdftable{width:100%;margin:0;border-collapse:collapse;table-layout:fixed;font-size:11.5px;direction:rtl}.schedule-pdf-export-20261028 .pdftable th,.schedule-pdf-export-20261028 .pdftable td{border:1px solid #111;text-align:center;vertical-align:middle;padding:2px;height:31px;line-height:1.15;white-space:normal;overflow-wrap:normal;word-break:normal;letter-spacing:0;font-kerning:none;text-rendering:optimizeSpeed}.schedule-pdf-export-20261028 .pdftable td bdi{unicode-bidi:isolate;direction:rtl;display:inline-block;max-width:100%}.schedule-pdf-export-20261028 .pdftable th{font-weight:700}.schedule-pdf-export-20261028 .pdf-alternate-prefix{white-space:nowrap;overflow-wrap:normal;font-size:9px}.schedule-pdf-export-20261028 .pdftable .nm{width:180px}.schedule-pdf-export-20261028 .pdftable .leave{width:90px;overflow-wrap:anywhere}.schedule-pdf-export-20261028 .pdftable th:first-child{width:34px}.schedule-pdf-export-20261028 .pdftable th:nth-child(3){width:90px}.schedule-pdf-export-20261028 .pdftable th:nth-child(4){width:65px}.schedule-pdf-export-20261028 .pdftable th:last-child{width:52px}.schedule-pdf-export-20261028 .pdftable .sun{background:#f7e8bd}.schedule-pdf-export-20261028 .pdftable .mon{background:#d7e5f1}.schedule-pdf-export-20261028 .pdftable .tue{background:#dcebd4}.schedule-pdf-export-20261028 .pdftable .wed{background:#f1d7c8}.schedule-pdf-export-20261028 .pdftable .thu{background:#d9e0ea}.schedule-pdf-export-20261028 .time{font-size:8px;margin-top:3px}.schedule-pdf-export-20261028 .pdffoot{position:static;flex:0 0 auto;display:flex;gap:24px;justify-content:space-between;align-items:flex-start;direction:ltr;margin-top:${dqFooterGapPixels20261105()}px;padding:0 8px}.schedule-pdf-export-20261028 .sign{direction:rtl;text-align:center;font-size:20px;line-height:2}.schedule-pdf-export-20261028 .sign b{font-size:23px}.schedule-pdf-export-20261028 .notes{direction:rtl;text-align:right;font-size:12px;line-height:1.7;max-width:690px}.schedule-pdf-export-20261028 .notes b{color:#c00}.schedule-pdf-export-20261028 .notes span{display:block;margin-top:7px}`;
   host.appendChild(style);
   try{
     const {jsPDF}=window.jspdf; const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a3',compress:true});
@@ -1524,9 +1524,9 @@ async function pdfSchedule2026(selectedRows=rows){
       if(gap+0.5<dqFooterGapPixels20261105())throw Error('تعذر توفير المسافة المطلوبة قبل التذييل.');
       page.querySelector('.pdffoot').style.marginTop=(dqFooterGapPixels20261105())+'px';body.style.flex='0 0 auto';
       const count=tbody.rows.length;
-      const canvas=await html2canvas(page,{scale:1.55,useCORS:true,backgroundColor:'#ffffff',logging:false});
+      const canvas=await html2canvas(page,{scale:2.4,useCORS:true,backgroundColor:'#ffffff',logging:false});
       if(pageNumber++)doc.addPage('a3','landscape');
-      doc.addImage(canvas.toDataURL('image/jpeg',0.94),'JPEG',0,0,420,297,undefined,'FAST');
+      doc.addImage(canvas.toDataURL('image/jpeg',0.95),'JPEG',0,0,420,297,undefined,'FAST');
       offset+=count;page.remove();
     }
     applyPdfWatermark20261025(doc);doc.save(window.dqScheduleYearFilename20261029('جدول_نصاب_المعلمات','pdf',exportAcademicYearStart));
@@ -1564,7 +1564,20 @@ function updateScheduleTable20261028(table,html){
 (function(){
  'use strict';
  const KEY='darquran_daily_classes_20261028_v1';
- const defaults=[['5م1','5م1'],['5م2','5م2'],['3م1','3م1'],['3م2','3م2'],['1م1','1م1'],['1م2','1م2'],['2م','2م'],['3ت','ثالث تمهيدي'],['courses','الدورات العلمية']];
+ const defaults=[['5م1','5م1'],['5م2','5م2'],['3م1','3م1'],['3م2','3م2'],['1م1','1م1'],['1م2','1م2'],['2م','2م'],['3ت','ثالث تمهيدي'],['courses','الدورات العلمية'],['أولى مطور','أولى مطور'],['ثاني مطور','ثاني مطور'],['ثالث مطور','ثالث مطور'],['رابع مطور','رابع مطور'],['خامس مطور','خامس مطور'],['سادس مطور','سادس مطور'],['سابع مطور','سابع مطور'],['ثامن مطور','ثامن مطور'],['تمهيدي','تمهيدي'],['ختمات','ختمات']];
+ // Every class code written in the timetable (e.g. 6م1, 5م, 4ت) is registered automatically, exactly as written.
+ const codeFinder=/(^|[^0-9٠-٩۰-۹])([0-9٠-٩۰-۹]+\s*[مت]\s*[0-9٠-٩۰-۹]*)(?![0-9٠-٩۰-۹])/gu;
+ let autoCache=[],autoAt=0;
+ function autoCodes(){
+  const now=Date.now();if(now-autoAt<40)return autoCache;autoAt=now;
+  const seen=new Map();
+  try{(typeof rows!=='undefined'&&Array.isArray(rows)?rows:[]).forEach(r=>(r&&r.slots||[]).forEach(cell=>{
+   const text=String(cell??'');if(!text.trim()||text.includes('بالتناوب'))return;
+   codeFinder.lastIndex=0;let m;
+   while((m=codeFinder.exec(text))!==null){const label=m[2].replace(/\s+/g,'');const key=normalized(label);if(/^\d+[مت]\d*$/.test(key)&&!seen.has(key))seen.set(key,label);}
+  }))}catch(e){}
+  autoCache=[...seen].sort((a,b)=>a[0].localeCompare(b[0],'en',{numeric:true}));return autoCache;
+ }
  const normalized=value=>String(value??'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[\u064B-\u065F\u0670ـ]/g,'').replace(/\s+/g,' ').trim().toLowerCase();
  const identity=value=>normalized(value).replace(/\s+/g,'');
  const escapeRegex=value=>value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -1581,11 +1594,13 @@ function updateScheduleTable20261028(table,html){
   return new RegExp('(^|[^'+boundary+'])('+characters.join(code?'\\s*':'')+')(?=$|[^'+boundary+'])','giu');
  }
  function refresh(){
-  const raw=localStorage.getItem(KEY);
-  if(raw===previousRaw&&definitions.length)return;
-  previousRaw=raw;
-  definitions=defaults.map(([value,label])=>({value,key:value,label,aliases:[value,label],custom:false}));
+  const autos=autoCodes(),raw=localStorage.getItem(KEY),sig=(raw||'')+'|'+autos.map(a=>a[0]).join(',');
+  if(sig===previousRaw&&definitions.length)return;
+  previousRaw=sig;
+  definitions=defaults.map(([value,label])=>({value,key:identity(value),label,aliases:[value,label],custom:false}));
+  definitions.forEach(d=>{if(d.value==='courses')d.key='courses'});
   const seen=new Set(definitions.flatMap(d=>d.aliases.map(identity)));
+  for(const [k,label] of autos){if(seen.has(k))continue;seen.add(k);definitions.push({value:k,key:k,label,aliases:[k,label],custom:false,auto:true});}
   let saved=[];try{const parsed=JSON.parse(raw||'[]');if(Array.isArray(parsed))saved=parsed;}catch{}
   for(const label of saved){
    if(typeof label!=='string'||!label.trim())continue;
