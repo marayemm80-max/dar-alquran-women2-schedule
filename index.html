@@ -1605,15 +1605,24 @@ function updateScheduleTable20261028(table,html){
  // A class added by name follows the timetable's code convention: ordinal + مطور = N + م (خامس مطور = 5م),
  // ordinal + تمهيدي = N + ت. The cell may add a section number (٦م١). No class list is hard-coded: this only
  // links a class that exists to the way its lessons are written in the timetable cells.
- const ORD={'اولي':1,'اول':1,'الاولي':1,'ثاني':2,'الثاني':2,'ثالث':3,'الثالث':3,'رابع':4,'الرابع':4,'خامس':5,'الخامس':5,'سادس':6,'السادس':6,'سابع':7,'السابع':7,'ثامن':8,'الثامن':8,'تاسع':9,'التاسع':9,'عاشر':10,'العاشر':10};
+ const ORD={'اولي':1,'اول':1,'ثاني':2,'ثانيه':2,'ثالث':3,'ثالثه':3,'رابع':4,'رابعه':4,'خامس':5,'خامسه':5,'سادس':6,'سادسه':6,'سابع':7,'سابعه':7,'ثامن':8,'ثامنه':8,'تاسع':9,'تاسعه':9,'عاشر':10,'عاشره':10};
+ const ordNum=tok=>{const t=String(tok).replace(/^ال/,'').replace(/ة$/,'ه');if(/^\d+$/.test(t))return Number(t);return ORD[t];};
+ // Naming convention (the program already treats 3ت as "ثالث تمهيدي"): level + م/مطور or ت/تمهيدي.
+ //  "ثانية مطور"       -> every section of level 2 (٢م، ٢م١، ٢م٢)
+ //  "ثانية أول مطور"   -> only section 1 (٢م١);  "ثانية ثاني مطور" -> only section 2 (٢م٢)
+ // Word forms are tolerant: ثاني/ثانية/الثانية, أول/أولى/الأول, ... No class is created here; this only links a class
+ // that already exists to the code written in the timetable cells.
  function derivedCodeAlias(label){
-  const t=normalized(label).replace(/\s+/g,' '),m=t.match(/^(\S+)\s+(مطور|تمهيدي)$/);if(!m)return null;
-  let n=ORD[m[1]];if(!n&&/^\d+$/.test(m[1]))n=Number(m[1]);if(!n)return null;
-  return n+(m[2]==='مطور'?'م':'ت');
+  const tokens=normalized(label).replace(/[()،,\-–—]/g,' ').split(/\s+/).filter(Boolean);
+  const ki=tokens.findIndex(t=>t==='مطور'||t==='تمهيدي');if(ki<0)return null;
+  const kind=tokens[ki]==='مطور'?'م':'ت';
+  const nums=tokens.filter((t,i)=>i!==ki).map(ordNum);if(nums.some(n=>n===undefined)||!nums.length||nums.length>2)return null;
+  const level=nums[0],section=nums[1];if(!(level>=1&&level<=10)||(section!==undefined&&!(section>=1&&section<=9)))return null;
+  return {code:level+kind+(section!==undefined?section:''),exact:section!==undefined};
  }
- function codeSectionPattern(code){
-  const chars=[...code].map(c=>/[0-9]/.test(c)?'['+c+'٠١٢٣٤٥٦٧٨٩'[Number(c)]+'۰۱۲۳۴۵۶۷۸۹'[Number(c)]+']':c).join('\\s*');
-  return new RegExp('(^|[^0-9٠-٩۰-۹])('+chars+'(?:\\s*[0-9٠-٩۰-۹])?)(?![0-9٠-٩۰-۹])','giu');
+ function codeSectionPattern(alias){
+  const chars=[...alias.code].map(c=>/[0-9]/.test(c)?'['+c+'٠١٢٣٤٥٦٧٨٩'[Number(c)]+'۰۱۲۳۴۵۶۷۸۹'[Number(c)]+']':c).join('\\s*');
+  return new RegExp('(^|[^0-9٠-٩۰-۹])('+chars+(alias.exact?'':'(?:\\s*[0-9٠-٩۰-۹])?')+')(?![\\p{L}0-9٠-٩۰-۹])','giu');
  }
  function refresh(){
   const raw=localStorage.getItem(KEY);
@@ -1626,6 +1635,7 @@ function updateScheduleTable20261028(table,html){
    if(typeof label!=='string'||!label.trim())continue;
    const key=identity(label);if(!key||seen.has(key))continue;seen.add(key);
    definitions.push({value:'custom:'+encodeURIComponent(key),key,label:label.trim(),aliases:[label.trim()],custom:true,codeAlias:derivedCodeAlias(label)});
+   if(identity(label)==='ختمات')definitions[definitions.length-1].aliases.push('ختمة');
   }
   patterns=definitions.filter(d=>d.value!=='courses').flatMap(d=>[...new Set(d.aliases)].map(alias=>({definition:d,expression:aliasPattern(alias)})).concat(d.codeAlias?[{definition:d,expression:codeSectionPattern(d.codeAlias)}]:[]));
  }
@@ -1667,7 +1677,7 @@ function updateScheduleTable20261028(table,html){
   const original=String(value??'').trim();if(!original||original.includes('بالتناوب'))return '';
   const definition=dailyClassDefinition20261028(classValue);if(!definition)return '';
   const match=scheduleClassMatches20261028(original).find(x=>x.key===definition.key);if(!match)return '';
-  return (original.slice(0,match.start)+original.slice(match.end)).replace(/^[\s\-–—:،/|]+|[\s\-–—:،/|]+$/g,'').replace(/\s+/g,' ').trim()||original;
+  return (original.slice(0,match.start)+original.slice(match.end)).replace(/[\u200c\u200d\u200e\u200f]/g,' ').replace(/^[\s\-–—:،/|]+|[\s\-–—:،/|]+$/g,'').replace(/\s+/g,' ').trim()||original;
  };
  window.refreshDailyClassOptions20261028=function(preferred){
   const select=document.getElementById('dailyClassSelect2026');if(!select)return;
@@ -2507,7 +2517,7 @@ window.pdfSimpleSection2026=async function(kind){
     return found.join(" / ");
   }
 
-  window.renderDailySchedule2026=function(){
+  const dqRenderDailyCore20261129=function(){
     const sel=document.getElementById("dailyClassSelect2026");
     const table=document.getElementById("dailyTable2026");
     if(!sel||!table) return;
@@ -2547,6 +2557,26 @@ window.pdfSimpleSection2026=async function(kind){
       h+="</tbody>";
       table.innerHTML=h;
     }
+  };
+
+  // Nothing is dropped silently: level codes written in the timetable that have no class yet are listed under the table.
+  window.renderDailySchedule2026=function(){
+    dqRenderDailyCore20261129.apply(this,arguments);
+    try{
+      const paper=document.getElementById('dailyPaper2026');if(!paper)return;
+      let note=document.getElementById('dailyUnlinked20261129');
+      if(!note){note=document.createElement('div');note.id='dailyUnlinked20261129';note.className='no-print';note.style.cssText='margin:12px 0;padding:10px 14px;background:#FFF6DD;border:1px solid #E3C36B;border-radius:8px;color:#5a4300;line-height:1.9;font-weight:700';paper.insertAdjacentElement('afterend',note);}
+      const norm=v=>String(v??'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c));
+      const finder=/(^|[^0-9٠-٩۰-۹])([0-9٠-٩۰-۹]{1,2})\s*([مت])\s*([0-9٠-٩۰-۹]?)(?![\p{L}0-9٠-٩۰-۹])/gu,found=new Map();
+      rows.forEach(r=>(r.slots||[]).forEach(cell=>{
+        const text=String(cell??'');if(!text.trim()||text.includes('بالتناوب'))return;
+        if(scheduleClassMatches20261028(text).length)return;
+        finder.lastIndex=0;let m;while((m=finder.exec(text))!==null){const code=norm(m[2])+m[3]+norm(m[4]);found.set(code,(found.get(code)||0)+1);}
+      }));
+      const list=[...found.keys()].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
+      note.hidden=!list.length;
+      note.textContent=list.length?('تنبيه: هذه الرموز مكتوبة في الجدول الدراسي ولا يوجد لها فصل في هذه الصفحة: '+list.map(c=>toArabicDigits2026(c)).join('، ')+'. أضيفي فصلًا لكل رمز (مثل: ثانية أول مطور لرمز ٢م١) لتظهر حصصه.'):'';
+    }catch(e){console.error(e)}
   };
 
   window.pdfDailySchedule2026=async function(){
