@@ -444,7 +444,7 @@ function applySchedulePdfColors20261023(page,palette,offset){
     <span id="dailyClassStatus20261028" role="status" aria-live="polite"></span>
   </div>
   <div class="daily-note-2026 no-print">
-    أضيفي الفصل باسمه أو رقمه، ثم اكتبي المادة — اسم الفصل في الجدول الدراسي، مثل: «قرآن — رابع مطور». تظهر حصصه هنا تلقائيًا؛ والفصل الذي لم تُسجَّل له حصص يظهر بجدول مفرغ.
+    أضيفي الفصل باسمه أو رقمه، ثم اكتبي المادة — اسم الفصل في الجدول الدراسي، مثل: «قرآن — رابع مطور». تظهر حصصه هنا تلقائيًا؛ والفصل الذي لم تُسجَّل له حصص يظهر بجدول مفرغ. واليوم الذي لا حصص فيه يُخفى من الجدول تلقائيًا، ويعود إذا سُجِّلت فيه حصة.
   </div>
   <div id="dailyPaper2026" class="daily-paper-2026">
     <div class="daily-flower-2026">✿ ❀ ✿</div>
@@ -2569,13 +2569,17 @@ window.pdfSimpleSection2026=async function(kind){
 
     if(key==="courses"){
       sub.textContent="للدورات العلمية";
+      // A day with no course lessons in any period is dropped; if no day has lessons, the full empty week shows.
+      const courseDays=DAYS.map((d,di)=>({d,di,has:PERIODS.some((p,pi)=>valueAt2026(di*4+pi,"courses"))}));
+      const anyCourseDay=courseDays.some(x=>x.has);
+      const visibleCourseDays=anyCourseDay?courseDays.filter(x=>x.has):courseDays;
       let h="<thead><tr><th>الحصة / اليوم</th>";
-      DAYS.forEach(d=>h+=`<th>${esc(d)}</th>`);
+      visibleCourseDays.forEach(x=>h+=`<th>${esc(x.d)}</th>`);
       h+="</tr></thead><tbody>";
       PERIODS.forEach((p,pi)=>{
         h+=`<tr><th>${esc(p)}</th>`;
-        DAYS.forEach((d,di)=>{
-          const v=valueAt2026(di*4+pi,"courses");
+        visibleCourseDays.forEach(x=>{
+          const v=valueAt2026(x.di*4+pi,"courses");
           h+=`<td>${v?esc(toArabicDigits2026(v)):'<span class="daily-empty-2026">—</span>'}</td>`;
         });
         h+="</tr>";
@@ -2588,7 +2592,8 @@ window.pdfSimpleSection2026=async function(kind){
       PERIODS.forEach(p=>h+=`<th>${esc(p)}</th>`);
       h+="</tr></thead><tbody>";
       const week=DAYS.map((d,di)=>PERIODS.map((p,pi)=>valueAt2026(di*4+pi,key)));
-      const showEmptyDays=definition?.custom||!week.some(values=>values.some(Boolean));
+      // Days with no lessons are dropped automatically (every class, custom included); a day returns as soon as a lesson is registered on it. A class with no lessons at all still shows the full empty week.
+      const showEmptyDays=!week.some(values=>values.some(Boolean));
       DAYS.forEach((d,di)=>{
         const vals=week[di];
         if(!showEmptyDays&&!vals.some(Boolean))return;
